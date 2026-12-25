@@ -9,9 +9,16 @@ Live at <https://www.peterlewis.dev>, and that is the **only** indexable
 host. `peterlewis.dev` 308s to it; the old `lifeline-nuxt.vercel.app`,
 `lifeline-peter-lewis.vercel.app` and `lifeline-five-alpha.vercel.app`
 aliases were deleted. Vercel regenerates its own project and branch URLs
-on every deploy, so `server/middleware/canonical-host.ts` serves
-`X-Robots-Tag: noindex` on any host that isn't `www.peterlewis.dev`.
-Previews keep working; they just stay out of search.
+on every deploy, so `vercel.json` serves `X-Robots-Tag: noindex` on any
+host that isn't `www.peterlewis.dev`. Previews keep working; they just
+stay out of search. `server/middleware/canonical-host.ts` does the same
+for anything the function renders, and locally.
+
+`/`, `/credits` and `/llms.txt` are prerendered (`routeRules` in
+`nuxt.config.ts`): they are files on the CDN, not a function call per
+visit. Keep them that way. Nothing they render may depend on the request
+(cookies, headers, host); read that in the browser instead. A new page
+gets a `prerender: true` rule too.
 
 ## Adding to the timeline
 
