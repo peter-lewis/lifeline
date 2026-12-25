@@ -27,6 +27,30 @@ export default defineNuxtConfig({
    * document is cheaper than a second round trip.
    */
   features: { inlineStyles: true },
+
+  /**
+   * Nothing on these routes depends on the request: the server always
+   * renders the `isMobile === null` branch, and the theme is read in the
+   * browser. Rendered per request they cost a Vercel function call on
+   * every visit (`x-vercel-cache: MISS`, every time). Prerendered they
+   * are files on the CDN, rebuilt on each deploy, which is the only time
+   * `lib/peter.ts` can change anyway.
+   *
+   * Prerendered files skip `server/middleware/canonical-host.ts`, so the
+   * noindex header for non-canonical hosts lives in `vercel.json` too.
+   */
+  routeRules: {
+    "/": { prerender: true },
+    "/credits": { prerender: true },
+    "/llms.txt": { prerender: true },
+  },
+  /**
+   * A prerendered page otherwise moves its payload to `_payload.json` and
+   * preloads it: one more request on first load, for state that is a few
+   * hundred bytes inline. There is no client-side navigation that would
+   * reuse it.
+   */
+  experimental: { payloadExtraction: false },
   vite: { plugins: [tailwindcss()] },
   typescript: { strict: true },
 

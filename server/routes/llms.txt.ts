@@ -8,8 +8,9 @@ import { peterLifeline } from "~/lib/peter"
  * "Who is Peter Lewis" is increasingly answered by assistants rather than
  * by a results page, and those crawlers mostly do not execute JavaScript.
  * They get the same `markers` array the timeline and `LifelineStatic`
- * read — generated per request rather than checked in, so adding a year
- * to `lib/peter.ts` updates this with no second step to forget.
+ * read — generated at build time (prerendered, see `nuxt.config.ts`)
+ * rather than checked in, so adding a year to `lib/peter.ts` updates this
+ * with no second step to forget.
  */
 
 /** Events are `string | LifelineEventSegment[] | {text}`; flatten to prose. */
