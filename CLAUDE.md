@@ -127,6 +127,10 @@ too, or installers won't get them.
 
 ## Deploying
 
+A commit that only touches Markdown, `.claude/` or `LICENSE` doesn't
+build on Vercel (`ignoreCommand` in `vercel.json`): none of those reach
+the site. The registry ships from `public/r/*.json`, not from Markdown.
+
 **Deploying is pushing.** The Vercel project is linked to GitHub: every
 push to `main` builds production, and every other branch builds a
 preview. Don't run `vercel deploy` as well. On top of a push it builds the
