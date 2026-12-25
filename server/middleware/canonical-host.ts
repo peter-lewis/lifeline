@@ -13,6 +13,11 @@
  * keeps them out of search, which is the part that actually matters. The
  * canonical <link> already points at the right place; this is the
  * stronger signal behind it.
+ *
+ * `/`, `/credits` and `/llms.txt` are prerendered and served as files, so
+ * this never sees them on Vercel. The same rule is in `vercel.json`, which
+ * covers every path there. This one still handles whatever the function
+ * renders (a 404, a new route) and makes the rule testable locally.
  */
 const CANONICAL_HOST = "www.peterlewis.dev"
 

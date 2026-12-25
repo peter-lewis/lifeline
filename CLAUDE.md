@@ -9,9 +9,16 @@ Live at <https://www.peterlewis.dev>, and that is the **only** indexable
 host. `peterlewis.dev` 308s to it; the old `lifeline-nuxt.vercel.app`,
 `lifeline-peter-lewis.vercel.app` and `lifeline-five-alpha.vercel.app`
 aliases were deleted. Vercel regenerates its own project and branch URLs
-on every deploy, so `server/middleware/canonical-host.ts` serves
-`X-Robots-Tag: noindex` on any host that isn't `www.peterlewis.dev`.
-Previews keep working; they just stay out of search.
+on every deploy, so `vercel.json` serves `X-Robots-Tag: noindex` on any
+host that isn't `www.peterlewis.dev`. Previews keep working; they just
+stay out of search. `server/middleware/canonical-host.ts` does the same
+for anything the function renders, and locally.
+
+`/`, `/credits` and `/llms.txt` are prerendered (`routeRules` in
+`nuxt.config.ts`): they are files on the CDN, not a function call per
+visit. Keep them that way. Nothing they render may depend on the request
+(cookies, headers, host); read that in the browser instead. A new page
+gets a `prerender: true` rule too.
 
 ## Adding to the timeline
 
@@ -118,15 +125,33 @@ into the consumer's `lib/` and `composables/` aliases and the relative
 imports inside `components/lifeline/` break. Add new component files there
 too, or installers won't get them.
 
+## Deploying
+
 A commit that only touches Markdown, `.claude/` or `LICENSE` doesn't
 build on Vercel (`ignoreCommand` in `vercel.json`): none of those reach
 the site. The registry ships from `public/r/*.json`, not from Markdown.
 
-Deploy:
+**Deploying is pushing.** The Vercel project is linked to GitHub: every
+push to `main` builds production, and every other branch builds a
+preview. Don't run `vercel deploy` as well. On top of a push it builds the
+same commit twice, and a CLI deploy from the working tree puts
+uncommitted files on the live site.
 
-```bash
-vercel deploy --prod --yes --scope peterlewis-projects-f0d1873c
-```
+- **Check changes on the branch's preview, not on production.** Previews
+  are behind Vercel Authentication and serve `noindex`. Early on,
+  production was the test loop: about 50 production builds in two and a
+  half days, one per tweak, some built twice.
+- **Batch small content edits into one push.** Each push to `main` is a
+  full production build.
+- Use the CLI only when git can't do the job, e.g. a rollback:
+  `vercel rollback --scope peterlewis-projects-f0d1873c`.
+
+## Local servers
+
+`pnpm dev` and `pnpm preview` both take port 3000, and one is often
+already running from an earlier session. Check first
+(`lsof -nP -iTCP:3000 -sTCP:LISTEN`) and reuse it. Stop any server you
+start before you finish. Several threads here left one running.
 
 ## Verifying
 
