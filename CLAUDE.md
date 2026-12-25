@@ -118,6 +118,10 @@ into the consumer's `lib/` and `composables/` aliases and the relative
 imports inside `components/lifeline/` break. Add new component files there
 too, or installers won't get them.
 
+A commit that only touches Markdown, `.claude/` or `LICENSE` doesn't
+build on Vercel (`ignoreCommand` in `vercel.json`): none of those reach
+the site. The registry ships from `public/r/*.json`, not from Markdown.
+
 Deploy:
 
 ```bash
