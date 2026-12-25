@@ -125,11 +125,29 @@ into the consumer's `lib/` and `composables/` aliases and the relative
 imports inside `components/lifeline/` break. Add new component files there
 too, or installers won't get them.
 
-Deploy:
+## Deploying
 
-```bash
-vercel deploy --prod --yes --scope peterlewis-projects-f0d1873c
-```
+**Deploying is pushing.** The Vercel project is linked to GitHub: every
+push to `main` builds production, and every other branch builds a
+preview. Don't run `vercel deploy` as well. On top of a push it builds the
+same commit twice, and a CLI deploy from the working tree puts
+uncommitted files on the live site.
+
+- **Check changes on the branch's preview, not on production.** Previews
+  are behind Vercel Authentication and serve `noindex`. Early on,
+  production was the test loop: about 50 production builds in two and a
+  half days, one per tweak, some built twice.
+- **Batch small content edits into one push.** Each push to `main` is a
+  full production build.
+- Use the CLI only when git can't do the job, e.g. a rollback:
+  `vercel rollback --scope peterlewis-projects-f0d1873c`.
+
+## Local servers
+
+`pnpm dev` and `pnpm preview` both take port 3000, and one is often
+already running from an earlier session. Check first
+(`lsof -nP -iTCP:3000 -sTCP:LISTEN`) and reuse it. Stop any server you
+start before you finish. Several threads here left one running.
 
 ## Verifying
 
